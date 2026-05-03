@@ -1,0 +1,239 @@
+@model ConnectApp.Models.ViewModels.LoginVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "تسجيل الدخول - ConnectApp";
+}
+
+<style>
+    /* تنسيق رسالة الخطأ العامة (إيميل أو باسورد غلط) */
+    .alert-danger-glass {
+        background: rgba(255, 71, 87, 0.15); /* أحمر شفاف متناسق مع التصميم الزجاجي */
+        border: 1px solid rgba(255, 71, 87, 0.3);
+        border-right: 4px solid #ff4757; /* خط جانبي لتمييز الخطأ */
+        border-radius: 12px;
+        color: #ffedef;
+        padding: 12px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    /* 1. تصميم الخلفية العامة */
+    .auth-wrapper {
+        background: radial-gradient(circle at top right, #128c7e, #0b141a);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+    }
+
+    /* 2. كارت التصميم الزجاجي (Glassmorphism) */
+    .login-glass-card {
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 3rem;
+        width: 100%;
+        max-width: 440px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        direction: rtl;
+        color: white;
+    }
+
+    /* 3. هوية التطبيق (Brand) */
+    .brand-section {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .brand-icon-box {
+        width: 70px;
+        height: 70px;
+        background: #25d366;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 2rem;
+        color: white;
+        box-shadow: 0 0 20px rgba(37, 211, 102, 0.3);
+    }
+
+    .brand-section h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    /* 4. تنسيق الحقول */
+    .custom-input-group {
+        position: relative;
+        width:350px;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-control-dark {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 13px 45px 13px 15px;
+        color: white;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+        .form-control-dark:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #25d366;
+            box-shadow: 0 0 12px rgba(37, 211, 102, 0.2);
+            outline: none;
+        }
+
+    .input-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* 5. زر الدخول */
+    .btn-connect {
+        background: #25d366;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        width: 100%;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+        .btn-connect:hover {
+            background: #1da851;
+            transform: translateY(-2px);
+        }
+
+    /* 6. قسم التسجيل (الجديد) */
+    .register-footer {
+        margin-top: 2rem;
+        text-align: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+    }
+
+    .register-link {
+        color: #25d366;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+        .register-link:hover {
+            color: #fff;
+            text-shadow: 0 0 8px rgba(37, 211, 102, 0.6);
+        }
+
+    .field-validation-error {
+        color: #ff6b6b;
+        font-size: 0.8rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .remember-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .forgot-link {
+        color: #25d366;
+        text-decoration: none;
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="login-glass-card">
+
+        <div class="brand-section">
+            <div class="brand-icon-box">
+                <i class="fa-solid fa-comments"></i>
+            </div>
+            <h1>ConnectApp</h1>
+            <p class="text-white-50 mt-2">مرحباً بك مجدداً</p>
+        </div>
+
+        @if (ViewData["ErrorMessage"] != null)
+        {
+            <div class="alert-danger-glass" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>@ViewData["ErrorMessage"]</span>
+            </div>
+        }
+
+        @* أو إذا كنت تستخدم الـ ModelState لإظهار الأخطاء *@
+        <div asp-validation-summary="ModelOnly" class="alert-danger-glass"></div>
+
+        <form asp-action="Login" asp-controller="Account" method="post" id="loginForm">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+            <div class="custom-input-group">
+                <i class="fa-regular fa-envelope input-icon"></i>
+                <input asp-for="Email" class="form-control-dark" placeholder="البريد الإلكتروني" />
+                <span asp-validation-for="Email"></span>
+            </div>
+
+            <div class="custom-input-group">
+                <i class="fa-solid fa-lock input-icon"></i>
+                <input asp-for="Password" type="password" id="passwordInput" class="form-control-dark" placeholder="كلمة المرور" />
+                <span asp-validation-for="Password"></span>
+            </div>
+
+            <div class="remember-flex">
+                <label class="d-flex align-items-center cursor-pointer">
+                    <input asp-for="RememberMe" class="me-2" style="accent-color: #25d366;" />
+                    <span>تذكرني</span>
+                </label>
+                <a href="#" class="forgot-link">نسيت كلمة المرور؟</a>
+            </div>
+
+            <button type="submit" class="btn-connect" id="loginBtn">
+                تسجيل الدخول
+            </button>
+        </form>
+
+        <div class="register-footer">
+            <p class="text-white-50 mb-0">
+                ليس لديك حساب؟
+                <a asp-action="Register" asp-controller="Account" class="register-link">أنشئ حساباً جديداً</a>
+            </p>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('loginForm')?.addEventListener('submit', function () {
+            if ($(this).valid()) {
+                const btn = document.getElementById('loginBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> جاري الدخول...';
+            }
+        });
+    </script>
+}
